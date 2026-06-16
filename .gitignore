@@ -1,0 +1,20 @@
+# Android build files
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+
+# Python virtual environment and cache
+backend/venv/
+backend/app/__pycache__/
+__pycache__/
+*.pyc
+
+# Node / Web dependencies
+web/node_modules/
+.env
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinSage - Gamified Personal Finance</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- CSS Link -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dark-theme">
+    
+    <!-- SPLASH & ONBOARDING SYSTEM -->
+    <div id="onboarding-overlay" class="onboarding-overlay">
+        <!-- Step 1 -->
+        <div id="step-1" class="onboarding-step active">
+            <div class="onboarding-graphics">🧠💸</div>
+            <h2>Track Every Expense</h2>
+            <p>Log your transactions instantly with payment methods, categories, and customized tags. Gain full clarity on your cashflow.</p>
+            <button class="onboarding-btn" onclick="nextStep(2)">Next</button>
+        </div>
+        <!-- Step 2 -->
+        <div id="step-2" class="onboarding-step">
+            <div class="onboarding-graphics">🎯📊</div>
+            <h2>Plan Your Budget</h2>
+            <p>Establish category budget limits and watch your progress update in real-time. Stay aligned with your target goals.</p>
+            <button class="onboarding-btn" onclick="nextStep(3)">Next</button>
+        </div>
+        <!-- Step 3 -->
+        <div id="step-3" class="onboarding-step">
+            <div class="onboarding-graphics">🤖💡</div>
+            <h2>AI Financial Assistant</h2>
+            <p>Chat with Sage, your AI Financial Advisor. Ask questions, receive personalized savings tips, and review spending audits.</p>
+            <button class="onboarding-btn" onclick="finishOnboarding()">Get Started</button>
+        </div>
+    </div>
+
+    <!-- AUTHENTICATION SYSTEM (LOGIN/SIGNUP) -->
+    <div id="auth-container" class="auth-container hidden">
+        <div class="auth-card">
+            <div class="auth-logo">🧠 FinSage</div>
+            
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form">
+                <h2>Welcome Back</h2>
+                <p>Login to resume tracking your finances</p>
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="auth-btn">Log In</button>
+                <p class="auth-toggle">Don't have an account? <span onclick="toggleAuthForm('signup')">Create Account</span></p>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signup-form" class="auth-form hidden">
+                <h2>Create Account</h2>
+                <p>Start your gamified financial journey today</p>
+                <div class="form-group">
+                    <label for="signup-name">Display Name</label>
+                    <input type="text" id="signup-name" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="signup-email">Email Address</label>
+                    <input type="email" id="signup-email" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="signup-phone">Phone Number</label>
+                    <input type="tel" id="signup-phone" placeholder="+1 (555) 000-0000">
+                </div>
+                <div class="form-group">
+                    <label for="signup-password">Password (min 6 characters)</label>
+                    <input type="password" id="signup-password" placeholder="••••••••" required minlength="6">
+                </div>
+                <button type="submit" class="auth-btn">Sign Up</button>
+                <p class="auth-toggle">Already have an account? <span onclick="toggleAuthForm('login')">Log In</span></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP STRUCTURE -->
+    <div id="main-app" class="app-layout">
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-icon">🧠</span> FinSage
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" onclick="switchTab('dashboard')">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('transactions')">
+                    <i data-lucide="arrow-left-right"></i> Transactions
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('budget')">
+                    <i data-lucide="pie-chart"></i> Budgets & Goals
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('ai-assistant')">
+                    <i data-lucide="message-square-code"></i> AI Assistant
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('profile')">
+                    <i data-lucide="user"></i> Profile
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-pill">
+                    <div class="user-avatar" id="avatar-letter">U</div>
+                    <div class="user-details">
+                        <div class="user-name" id="pill-name">User Name</div>
+                        <div class="user-role" id="pill-level">Level 1</div>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i data-lucide="log-out"></i> Log Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Screen Area -->
+        <main class="main-content">
+            
+            <!-- TOP BAR -->
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1 id="current-tab-title">Dashboard</h1>
+                    <p id="current-tab-subtitle">Welcome back to your financial control center.</p>
+                </div>
+                <div class="top-bar-actions">
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Theme">
+                        <i data-lucide="sun" class="sun-icon"></i>
+                        <i data-lucide="moon" class="moon-icon"></i>
+                    </button>
+                    <button class="quick-add-btn" onclick="openAddTransactionModal()">
+                        <i data-lucide="plus"></i> Add Transaction
+                    </button>
+                </div>
+            </header>
+
+            <!-- TAB 1: DASHBOARD -->
+            <section id="tab-dashboard" class="tab-pane active">
+                <!-- Overview Cards Row -->
+                <div class="stats-grid">
+                    <div class="stat-card balance">
+                        <div class="stat-header">
+                            <span>Total Balance</span>
+                            <i data-lucide="wallet"></i>
+                        </div>
+                        <div class="stat-value" id="dash-balance">$0.00</div>
+                        <div class="stat-meta">Adjusts dynamically</div>
+                    </div>
+                    <div class="stat-card income">
+                        <div class="stat-header">
+                            <span>Monthly Income</span>
+                            <i data-lucide="trending-up"></i>
+                        </div>
+                        <div class="stat-value" id="dash-income">+$0.00</div>
+                        <div class="stat-meta">Accumulated this month</div>
+                    </div>
+                    <div class="stat-card expense">
+                        <div class="stat-header">
+                            <span>Monthly Expense</span>
+                            <i data-lucide="trending-down"></i>
+                        </div>
+                        <div class="stat-value" id="dash-expense">-$0.00</div>
+                        <div class="stat-meta">Spent this month</div>
+                    </div>
+                </div>
+
+                <!-- Secondary Row: Charts & Gamification -->
+                <div class="dashboard-grid">
+                    <!-- Left: Spending Trends & Charts -->
+                    <div class="dashboard-card main-chart-card">
+                        <div class="card-header">
+                            <h3>Spending Trend & Category Breakdown</h3>
+                        </div>
+                        <div class="charts-container">
+                            <div class="chart-wrapper">
+                                <canvas id="spendingTrendChart"></canvas>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="categoryBreakdownChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Health Widget & Gamification -->
+                    <div class="dashboard-card gamification-card">
+                        <div class="card-header">
+                            <h3>Gamified Financial Profile</h3>
+                        </div>
+                        <!-- Health Score Widget -->
+                        <div class="health-widget">
+                            <div class="health-score-container">
+                                <div class="health-score-circle" id="health-ring">
+                                    <div class="health-score-value" id="health-value">100</div>
+                                </div>
+                            </div>
+                            <div class="health-info">
+                                <h4>Financial Health Score</h4>
+                                <p id="health-status">Excellent! Keep keeping categories within limits.</p>
+                            </div>
+                        </div>
+
+                        <!-- Level Progress -->
+                        <div class="level-progress-box">
+                            <div class="level-badge" id="level-badge">LVL 1</div>
+                            <div class="level-bar-container">
+                                <div class="level-bar-header">
+                                    <span id="level-xp-text">0 / 200 XP</span>
+                                </div>
+                                <div class="level-progress-bar">
+                                    <div class="level-progress-fill" id="level-progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Savings Challenges Overview -->
+                        <div class="challenges-section">
+                            <h4>Active Challenges</h4>
+                            <div class="challenge-pill">
+                                <div class="challenge-icon">📅</div>
+                                <div class="challenge-details">
+                                    <div class="challenge-title">52-Week Savings Challenge</div>
+                                    <div class="challenge-progress">
+                                        <div class="progress-bar-small">
+                                            <div class="progress-fill-small" id="challenge-52w-fill" style="width: 10%"></div>
+                                        </div>
+                                        <span>Week 5 of 52</span>
+                                    </div>
+                                </div>
+                                <div class="challenge-xp">+500 XP</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Third Row: Recent Transactions & Active Budgets -->
+                <div class="dashboard-grid">
+                    <!-- Recent Transactions -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Recent Transactions</h3>
+                            <a href="#" class="view-all" onclick="switchTab('transactions')">View All</a>
+                        </div>
+                        <div class="recent-list" id="recent-transactions-list">
+                            <!-- Populated by JS -->
+                            <div class="empty-state">No transactions recorded yet. Click "Add Transaction" to start!</div>
+                        </div>
+                    </div>
+
+                    <!-- Budget Progress -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Active Budgets</h3>
+                            <a href="#" class="view-all" onclick="switchTab('budget')">Manage</a>
+                        </div>
+                        <div class="budget-list" id="dashboard-budgets-list">
+                            <!-- Populated by JS -->
+                            <div class="empty-state">No budgets planned. Go to the Budgets tab to plan!</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: TRANSACTIONS -->
+            <section id="tab-transactions" class="tab-pane">
+                <div class="transactions-action-bar">
+                    <div class="search-box">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="transaction-search" placeholder="Search transactions (title, category, payment)..." oninput="filterTransactions()">
+                    </div>
+                    <div class="filter-group">
+                        <select id="filter-type" onchange="filterTransactions()">
+                            <option value="all">All Types</option>
+                            <option value="income">Income Only</option>
+                            <option value="expense">Expense Only</option>
+                        </select>
+                        <select id="filter-category" onchange="filterTransactions()">
+                            <option value="all">All Categories</option>
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="transactions-table-card">
+                    <table class="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Method</th>
+                                <th>Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="full-transactions-list">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB 3: BUDGET & GOALS -->
+            <section id="tab-budget" class="tab-pane">
+                <div class="budget-goals-grid">
+                    <!-- Left: Budget Rules and Form -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Planned Category Limits</h3>
+                        </div>
+                        
+                        <!-- Create/Update Budget Form -->
+                        <form id="budget-form" class="inline-form">
+                            <h4>Plan Budget Limit</h4>
+                            <div class="form-row">
+                                <div class="form-group-inline">
+                                    <label for="budget-category">Category</label>
+                                    <input type="text" id="budget-category" placeholder="e.g. Food, Rent, Utilities" required>
+                                </div>
+                                <div class="form-group-inline">
+                                    <label for="budget-limit">Limit Amount ($)</label>
+                                    <input type="number" id="budget-limit" placeholder="e.g. 500" required min="1">
+                                </div>
+                                <button type="submit" class="add-inline-btn">Save Rule</button>
+                            </div>
+                        </form>
+
+                        <div class="budget-items-container" id="full-budgets-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Right: Savings Goals -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Savings Goals</h3>
+                        </div>
+
+                        <!-- Create Goal Form -->
+                        <form id="goal-form" class="inline-form">
+                            <h4>Add Savings Goal</h4>
+                            <div class="form-row">
+                                <div class="form-group-inline">
+                                    <label for="goal-name">Goal Name</label>
+                                    <input type="text" id="goal-name" placeholder="e.g. New Laptop, Hawaii Trip" required>
+                                </div>
+                                <div class="form-group-inline">
+                                    <label for="goal-target">Target ($)</label>
+                                    <input type="number" id="goal-target" placeholder="e.g. 1200" required min="1">
+                                </div>
+                                <div class="form-group-inline">
+                                    <label for="goal-deadline">Deadline</label>
+                                    <input type="date" id="goal-deadline">
+                                </div>
+                                <button type="submit" class="add-inline-btn">Create Goal</button>
+                            </div>
+                        </form>
+
+                        <div class="goals-container" id="full-goals-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: AI FINANCIAL ASSISTANT -->
+            <section id="tab-ai-assistant" class="tab-pane">
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <div class="chat-advisor-pill">
+                            <span class="advisor-avatar">🧠</span>
+                            <div>
+                                <h4>Sage</h4>
+                                <p>AI Financial Advisor • Online</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat History -->
+                    <div class="chat-messages" id="chat-messages-container">
+                        <div class="message advisor">
+                            Hello! I'm Sage, your AI Financial Assistant. 🧠💸
+                            <br><br>
+                            I can analyze your spending trends, check budget status, audit expenses, or share automated savings recommendations. Ask me anything, or pick a recommendation below!
+                        </div>
+                    </div>
+
+                    <!-- Suggestions bar -->
+                    <div class="chat-suggestions">
+                        <button class="suggestion-chip" onclick="sendSuggestion('Analyze my spending')">📊 Analyze Spending</button>
+                        <button class="suggestion-chip" onclick="sendSuggestion('Give me savings tips')">💡 Savings Tips</button>
+                        <button class="suggestion-chip" onclick="sendSuggestion('Budget suggestions')">🎯 Budget Rules</button>
+                    </div>
+
+                    <!-- Chat Input -->
+                    <form id="chat-input-form" class="chat-input-box">
+                        <input type="text" id="chat-input" placeholder="Ask Sage a finance question..." required>
+                        <button type="submit" class="chat-send-btn">
+                            <i data-lucide="send"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- TAB 5: PROFILE & ACHIEVEMENTS -->
+            <section id="tab-profile" class="tab-pane">
+                <div class="profile-grid">
+                    <!-- Left: Details card -->
+                    <div class="dashboard-card profile-details-card">
+                        <div class="profile-main-avatar">🧠</div>
+                        <h2 id="profile-name">User Name</h2>
+                        <p id="profile-email">email@example.com</p>
+                        <div class="profile-stats">
+                            <div class="p-stat">
+                                <span class="p-stat-value" id="profile-level-val">1</span>
+                                <span class="p-stat-label">Level</span>
+                            </div>
+                            <div class="p-stat">
+                                <span class="p-stat-value" id="profile-xp-val">0</span>
+                                <span class="p-stat-label">XP Points</span>
+                            </div>
+                            <div class="p-stat">
+                                <span class="p-stat-value" id="profile-health-val">100</span>
+                                <span class="p-stat-label">Health Score</span>
+                            </div>
+                        </div>
+
+                        <!-- Update info form -->
+                        <form id="profile-update-form" class="profile-edit-form">
+                            <h4>Update Account Details</h4>
+                            <div class="form-group">
+                                <label for="profile-edit-name">Display Name</label>
+                                <input type="text" id="profile-edit-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="profile-edit-phone">Phone Number</label>
+                                <input type="tel" id="profile-edit-phone">
+                            </div>
+                            <button type="submit" class="profile-save-btn">Save Changes</button>
+                        </form>
+                    </div>
+
+                    <!-- Right: Achievements badges list -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Unlocked Badges & Achievements</h3>
+                        </div>
+                        <div class="achievements-grid" id="profile-achievements-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation (Mobile) -->
+        <nav class="bottom-nav">
+            <a href="#" class="bottom-nav-item active" onclick="switchTab('dashboard')">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Home</span>
+            </a>
+            <a href="#" class="bottom-nav-item" onclick="switchTab('transactions')">
+                <i data-lucide="arrow-left-right"></i>
+                <span>Txns</span>
+            </a>
+            <a href="#" class="bottom-nav-item" onclick="switchTab('budget')">
+                <i data-lucide="pie-chart"></i>
+                <span>Budgets</span>
+            </a>
+            <a href="#" class="bottom-nav-item" onclick="switchTab('ai-assistant')">
+                <i data-lucide="message-square-code"></i>
+                <span>Sage</span>
+            </a>
+            <a href="#" class="bottom-nav-item" onclick="switchTab('profile')">
+                <i data-lucide="user"></i>
+                <span>Profile</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- TRANSACTION ADD MODAL -->
+    <div id="add-transaction-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Add Financial Transaction</h3>
+                <button class="modal-close-btn" onclick="closeAddTransactionModal()">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="modal-transaction-form">
+                <div class="form-group">
+                    <label for="txn-title">Title / Merchant</label>
+                    <input type="text" id="txn-title" placeholder="e.g. Starbucks, Salary Payment" required>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="txn-amount">Amount ($)</label>
+                        <input type="number" id="txn-amount" step="0.01" placeholder="0.00" required min="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="txn-type">Transaction Type</label>
+                        <select id="txn-type">
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="txn-category">Category</label>
+                        <input type="text" id="txn-category" placeholder="e.g. Food, Salary, Rent" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="txn-method">Payment Method</label>
+                        <select id="txn-method">
+                            <option value="Cash">Cash</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Debit Card">Debit Card</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="txn-date">Transaction Date</label>
+                    <input type="date" id="txn-date">
+                </div>
+                <div class="form-group">
+                    <label for="txn-notes">Additional Notes</label>
+                    <textarea id="txn-notes" rows="2" placeholder="Describe the transaction..."></textarea>
+                </div>
+                <button type="submit" class="modal-submit-btn">Save Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SAVINGS GOAL CONTRIBUTION MODAL -->
+    <div id="goal-savings-modal" class="modal-overlay">
+        <div class="modal-card small">
+            <div class="modal-header">
+                <h3>Add Goal Savings</h3>
+                <button class="modal-close-btn" onclick="closeGoalSavingsModal()">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="modal-savings-form">
+                <input type="hidden" id="savings-goal-id">
+                <div class="form-group">
+                    <label for="savings-amount">Contribution Amount ($)</label>
+                    <input type="number" id="savings-amount" step="0.01" placeholder="0.00" required min="0.01">
+                </div>
+                <button type="submit" class="modal-submit-btn">Contribute Funds</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-banner" class="toast-banner">Toast Notification</div>
+
+    <!-- JS App Code -->
+    <script src="app.js"></script>
+</body>
+</html>

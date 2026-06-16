@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "513957384123",
+    "project_id": "finsage-99485",
+    "storage_bucket": "finsage-99485.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:513957384123:android:cd3c5e01caf259f487be9e",
+        "android_client_info": {
+          "package_name": "com.company.FinSage"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAF_m_zhZ4tH7ADV_P3wYxLVuOqzB1jhTk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
