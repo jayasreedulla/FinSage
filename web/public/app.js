@@ -1280,12 +1280,69 @@ function sendChatMessage() {
     // Add typing loader
     const typingId = appendMessage('Sage is analyzing...', 'advisor typing');
     
-    // Simulate delay
-    setTimeout(() => {
-        document.getElementById(typingId).remove();
-        const responseText = generateSageAdvisorResponse(text);
-        appendMessage(responseText, 'advisor');
-    }, 1200);
+    if (isDemoMode) {
+        // Simulate delay & answer locally in Demo mode
+        setTimeout(() => {
+            document.getElementById(typingId).remove();
+            const responseText = generateSageAdvisorResponse(text);
+            appendMessage(responseText, 'advisor');
+        }, 1200);
+        return;
+    }
+
+    // Call real backend AI endpoint with current financial context
+    getTransactions().then(txns => {
+        getBudgets().then(budgets => {
+            let balance = 0;
+            let income = 0;
+            let expense = 0;
+            txns.forEach(t => {
+                if (t.isIncome) {
+                    income += t.amount;
+                    balance += t.amount;
+                } else {
+                    expense += t.amount;
+                    balance -= t.amount;
+                }
+            });
+
+            const financeData = {
+                level: currentUser.level,
+                xp: currentUser.xp,
+                healthScore: currentUser.healthScore,
+                balance,
+                income,
+                expense,
+                budgets
+            };
+
+            fetch('/api/ai/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ message: text, financeData })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById(typingId).remove();
+                if (data.success) {
+                    appendMessage(data.response, 'advisor');
+                } else {
+                    // Fallback to rule-based if API error
+                    const responseText = generateSageAdvisorResponse(text);
+                    appendMessage(responseText, 'advisor');
+                }
+            })
+            .catch(err => {
+                document.getElementById(typingId).remove();
+                // Fallback to rule-based if fetch error
+                const responseText = generateSageAdvisorResponse(text);
+                appendMessage(responseText, 'advisor');
+            });
+        });
+    });
 }
 
 function appendMessage(text, sender) {

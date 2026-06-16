@@ -28,6 +28,7 @@ app.use('/api/transactions', require('./routes/transactions'));
 app.use('/api/budgets', require('./routes/budgets'));
 app.use('/api/goals', require('./routes/goals'));
 app.use('/api/achievements', require('./routes/achievements'));
+app.use('/api/ai', require('./routes/ai'));
 
 // Optional fallback route to serve HTML front-end for any unmatched client-side SPA routing
 app.get('*', (req, res) => {
